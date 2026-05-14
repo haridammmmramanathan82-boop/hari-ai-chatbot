@@ -42,10 +42,6 @@
 
     <script>
 
-        // Add your Groq API key here only for local testing.
-        // For a public website, use a backend so the key is not visible.
-        const API_KEY = "";
-
         const sendBtn = document.getElementById("sendBtn");
         const userInput = document.getElementById("userInput");
         const chatBox = document.getElementById("chatBox");
@@ -126,15 +122,13 @@
             try {
 
                 const response = await fetch(
-                    "https://api.groq.com/openai/v1/chat/completions",
+                    "/api/chat",
                     {
                         method: "POST",
                         headers: {
-                            "Content-Type": "application/json",
-                            "Authorization": `Bearer ${API_KEY}`
+                            "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
-                            model: "llama-3.3-70b-versatile",
                             messages: [
                                 ...conversation,
                                 {
@@ -148,8 +142,11 @@
 
                 const data = await response.json();
 
-                const reply =
-                    data.choices[0].message.content;
+                if(!response.ok) {
+                    throw new Error(data.error || "Request failed");
+                }
+
+                const reply = data.reply;
 
                 botDiv.innerText = reply;
                 conversation.push({ role: "user", content: message });
